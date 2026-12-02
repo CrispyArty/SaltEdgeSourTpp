@@ -2,16 +2,18 @@
 
 module SaltEdge
   module OB
-    module Strategies
+    module Auth
       class AccessTokenAuth
         def initialize(token_provider:)
           @token_provider = token_provider
         end
 
-        def headers_for(headers, _body = nil)
+        def call(data)
           @token_provider.refresh! if @token_provider.expired?
 
-          headers.merge("Authorization" => "Bearer #{@token_provider.access_token}")
+          yield(data.with(headers: data.headers.merge(
+            "Authorization" => "Bearer #{@token_provider.access_token}"
+          )))
         end
       end
     end

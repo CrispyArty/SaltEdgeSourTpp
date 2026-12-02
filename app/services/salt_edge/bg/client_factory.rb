@@ -5,7 +5,7 @@ module SaltEdge
     class ClientFactory
       def self.with_provider(provider:)
         build(
-          Strategies::TppSignatureAuth.new,
+          Auth::TppSignatureAuth.new,
           uri_builder: UriBuilders.provider(
             base_uri: config[:base_uri],
             provider: provider.code
@@ -15,7 +15,7 @@ module SaltEdge
 
       def self.global
         build(
-          Strategies::TppSignatureAuth.new,
+          Auth::TppSignatureAuth.new,
           uri_builder: UriBuilders.global(base_uri: config[:base_uri])
         )
       end
@@ -23,14 +23,12 @@ module SaltEdge
       def self.build(auth, uri_builder:)
         ApiClient::Client.new(
           uri_builder: uri_builder,
-          auth: auth,
-          sender: ApiClient::Errors::Sender.new(
-            inner: ApiClient::Logging::Sender.new(
-              inner: ApiClient::Sender.new,
-              logger: ApiClient::Logging::ApiRequestLogger.new
-            ),
-            error_parser: ErrorParser.new
-          )
+          sender: ApiClient::SenderChain.new([
+            ApiClient::Errors::Sender.new(error_parser: ErrorParser.new),
+            auth,
+            ApiClient::Logging::Sender.new(logger: ApiClient::Logging::ApiRequestLogger.new),
+            ApiClient::Sender.new
+          ])
         )
       end
 

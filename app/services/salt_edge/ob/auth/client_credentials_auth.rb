@@ -2,7 +2,7 @@
 
 module SaltEdge
   module OB
-    module Strategies
+    module Auth
       class ClientCredentialsAuth
         attr_reader :credentials, :provider
 
@@ -11,8 +11,10 @@ module SaltEdge
           @provider = provider
         end
 
-        def headers_for(headers, _body = nil)
-          headers.merge("Authorization" => "Bearer #{create_token}")
+        def call(data)
+          yield(data.with(headers: data.headers.merge(
+            "Authorization" => "Bearer #{create_token}"
+          )))
         end
 
         private

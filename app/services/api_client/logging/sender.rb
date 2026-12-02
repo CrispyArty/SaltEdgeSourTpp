@@ -3,8 +3,7 @@
 module ApiClient
   module Logging
     class Sender
-      def initialize(inner:, logger: ApiRequestLogger.new)
-        @inner = inner
+      def initialize(logger: ApiRequestLogger.new)
         @logger = logger
       end
 
@@ -15,8 +14,7 @@ module ApiClient
         error = nil
 
         begin
-          response = @inner.call(data)
-          response
+          response = yield(data)
         rescue StandardError => e
           error = e
           raise

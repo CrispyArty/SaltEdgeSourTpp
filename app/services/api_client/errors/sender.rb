@@ -12,13 +12,12 @@ module ApiClient
 
       FALLBACK_MESSAGE = "API request failed"
 
-      def initialize(inner:, error_parser: Parsers::Raw.new)
-        @inner = inner
+      def initialize(error_parser: Parsers::Raw.new)
         @error_parser = error_parser
       end
 
       def call(data)
-        result = @inner.call(data)
+        result = yield(data)
         return result if result.success?
 
         details = @error_parser.parse(result)

@@ -9,11 +9,10 @@ module ApiClient
 
     def_delegator :sender, :call, :execute
 
-    attr_reader :uri_builder, :auth, :sender
+    attr_reader :uri_builder, :sender
 
-    def initialize(uri_builder:, auth: nil, sender: Sender.new)
+    def initialize(uri_builder:, sender: Sender.new)
       @uri_builder = uri_builder
-      @auth = auth
       @sender = sender
     end
 
@@ -38,8 +37,6 @@ module ApiClient
         headers = headers.merge("Content-Type" => "application/json")
         body = body.to_json
       end
-
-      headers = auth&.headers_for(headers, body) || headers
 
       RequestData.new(
         method: method,

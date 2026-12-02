@@ -12,14 +12,14 @@ module SaltEdge
       def self.authorized(token_provider:, provider:)
         build(
           UriBuilders.provider(base_uri: config[:base_uri], provider: provider.code),
-          auth: Strategies::AccessTokenAuth.new(token_provider: token_provider)
+          auth: Auth::AccessTokenAuth.new(token_provider: token_provider)
         )
       end
 
       def self.client_token_auth(provider:)
         build(
           UriBuilders.provider(base_uri: config[:base_uri], provider: provider.code),
-          auth: Strategies::ClientCredentialsAuth.new(provider: provider)
+          auth: Auth::ClientCredentialsAuth.new(provider: provider)
         )
       end
 
@@ -33,14 +33,12 @@ module SaltEdge
       def self.build(uri_builder, auth: nil, error_parser: ErrorParsers::OpenBanking.new)
         ApiClient::Client.new(
           uri_builder: uri_builder,
-          auth: auth,
-          sender: ApiClient::Errors::Sender.new(
-            inner: ApiClient::Logging::Sender.new(
-              inner: ApiClient::Sender.new,
-              logger: ApiClient::Logging::ApiRequestLogger.new
-            ),
-            error_parser: error_parser
-          )
+          sender: ApiClient::SenderChain.new([
+            ApiClient::Errors::Sender.new(error_parser: error_parser),
+            auth,
+            ApiClient::Logging::Sender.new(logger: ApiClient::Logging::ApiRequestLogger.new),
+            ApiClient::Sender.new
+          ].compact)
         )
       end
 

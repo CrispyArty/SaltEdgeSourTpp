@@ -2,7 +2,7 @@
 
 module SaltEdge
   module BG
-    module Strategies
+    module Auth
       class TppSignatureAuth
         attr_reader :cert, :private_key
 
@@ -11,7 +11,13 @@ module SaltEdge
           @cert = credentials.cert
         end
 
-        def headers_for(headers, body = nil)
+        def call(data)
+          yield(data.with(headers: headers_for(data.headers, data.body)))
+        end
+
+        private
+
+        def headers_for(headers, body)
           sign_headers, rest = separate_headers(headers)
 
           sign_headers = pre_headers(body).merge(sign_headers)
@@ -23,8 +29,6 @@ module SaltEdge
             "Signature" => sign,
           ).merge(rest)
         end
-
-        private
 
         def pre_headers(body)
           {
