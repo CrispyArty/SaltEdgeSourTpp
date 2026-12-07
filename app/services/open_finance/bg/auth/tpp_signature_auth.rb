@@ -10,7 +10,7 @@ module OpenFinance
       class TppSignatureAuth
         attr_reader :cert, :private_key
 
-        def initialize(credentials: CertCredentials.qseal)
+        def initialize(credentials: ::SaltEdge::CertCredentials.qseal)
           @private_key = credentials.private_key
           @cert = credentials.cert
         end
@@ -20,6 +20,7 @@ module OpenFinance
           body_digest = digest(data.body || "")
 
           yield(data.with(headers: data.headers.merge(
+            "Accept" => "application/json",
             "X-Request-ID" => request_id,
             "Digest" => body_digest,
             "x-jws-signature" => jws_signature(data.method, URI(data.url).path, request_id, body_digest)
@@ -35,7 +36,7 @@ module OpenFinance
             crit: %w[b64 sigT sigD],
             alg: "RS256",
             x5c: [ Base64.strict_encode64(cert.to_pem) ],
-            aud: "#{method.upcase} #{path}",
+            aud: "#{method.upcase} #{path.sub(%r{\A.*?(?=/v2/)}, "")}",
             sigT: Time.now.utc.iso8601,
             sigD: {
               pars: [ "x-request-id", "digest" ],

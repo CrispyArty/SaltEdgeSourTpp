@@ -6,16 +6,12 @@ module OpenFinance
       include Callable
 
       param :consent_id
-      param :provider, default: -> { OpenFinance::Provider.bg }
+      param :provider, default: -> { SaltEdge::Provider.new(code: "neema_sandbox") }
       param :client, default: -> { ClientFactory.with_provider(provider:) }
 
       def call
-        response = client.get("consents/#{consent_id}")
-
-        {
-          consent_status: response["consentStatus"],
-          sca_redirect_link: response.dig("_links", "scaRedirect", "href")
-        }
+        response = client.get("consents/account-access/#{consent_id}")
+        response
       end
     end
   end

@@ -6,17 +6,17 @@ module OpenFinance
       include Callable
 
       param :consent_id
-      param :provider, default: -> { OpenFinance::Provider.bg }
+      param :provider, default: -> { SaltEdge::Provider.new(code: "yeepay_eu_sandbox") }
       param :client, default: -> { ClientFactory.with_provider(provider:) }
 
       def call
         data = client.get(
           "accounts",
           headers: { "Consent-Id" => consent_id },
-          query: { withBalance: true }
         )
 
-        data.with_indifferent_access
+        data
+        # data.with_indifferent_access
       end
     end
   end
