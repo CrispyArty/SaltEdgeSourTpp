@@ -18,8 +18,8 @@ class SessionsController < ApplicationController
     Rails.application.routes.default_url_options[:host] = request.host
     uuid = SecureRandom.uuid
 
-    create_response = SaltEdge::BG::ConsentCreateEndpoint.call(redirect_url: sessions_create_url(uuid: uuid))
-    show_response = SaltEdge::BG::ConsentShowEndpoint.call(consent_id: create_response[:consent_id])
+    create_response = Priora::BG::ConsentCreateEndpoint.call(redirect_url: sessions_create_url(uuid: uuid))
+    show_response = Priora::BG::ConsentShowEndpoint.call(consent_id: create_response[:consent_id])
 
     Rails.cache.write("user:#{uuid}:consent_creation", { consent_id: create_response[:consent_id] })
     raise CreateConsentError, "Redirect not found!" if show_response[:sca_redirect_link].blank?
@@ -34,7 +34,7 @@ class SessionsController < ApplicationController
 
     raise CreateSessionError, "Missing saved consent" if user.blank?
 
-    consent = SaltEdge::BG::ConsentShowEndpoint.call(consent_id: user[:consent_id])
+    consent = Priora::BG::ConsentShowEndpoint.call(consent_id: user[:consent_id])
 
     raise CreateSessionError,
       "Consent status should be \"valid\", current: \"#{consent[:consent_status]}\"" unless consent[:consent_status] == "valid"

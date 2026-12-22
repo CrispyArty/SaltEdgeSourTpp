@@ -80,13 +80,13 @@ namespace :salt do
   desc "Register tpp"
   task register_tpp: :environment do
     # TODO: OB register instead of BG
-    # puts SaltEdge::BG::RegisterTppEndpoint.call
+    # puts Priora::BG::RegisterTppEndpoint.call
   end
 
   desc "Adding certificate to tpp"
   task add_certificate: :environment do
-    puts SaltEdge::BG::AddCertificateEndpoint.call
-    # puts SaltEdge::OB::AddCertificateEndpoint.call
+    puts Priora::BG::AddCertificateEndpoint.call
+    # puts Priora::OB::AddCertificateEndpoint.call
   end
 
   desc "This task will create necessary certificate and will send it to tpp via api"

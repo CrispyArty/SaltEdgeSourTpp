@@ -5,13 +5,13 @@ namespace :salt_ob do
     # 2. Create consent
     # 3. Build link
 
-    # client_token = SaltEdge::OB::TokenClientCredentialsEndpoint.call(
-    #   provider: SaltEdge::Provider.new(code: provider)
+    # client_token = Priora::OB::TokenClientCredentialsEndpoint.call(
+    #   provider: Priora::Provider.new(code: provider)
     # )
-    provider = SaltEdge::Provider.new(code: "yeepay_uk_preprod")
+    provider = Priora::Provider.new(code: "yeepay_uk_preprod")
     # Note: before its own request, makes POST /api/oidc/:provider_code/token request
     # via TokenClientCredentialsEndpoint
-    consent_response = SaltEdge::OB::ConsentCreateEndpoint.call(
+    consent_response = Priora::OB::ConsentCreateEndpoint.call(
       provider:
     )
     consent = OBConsent.build_from_api(consent_response)
@@ -19,7 +19,7 @@ namespace :salt_ob do
     consent.state = SecureRandom.hex(16)
     consent.save!
 
-    auth_link = SaltEdge::OB::BuildAuthorizeLink.call(
+    auth_link = Priora::OB::BuildAuthorizeLink.call(
       consent_id: consent.external_id,
       auth_url: authorization_endpoint,
       state: consent.state,
@@ -40,7 +40,7 @@ namespace :salt_ob do
     print "Enter code: "
     code = STDIN.gets.chomp
 
-    token = SaltEdge::OB::TokenAuthorizationCodeEndpoint.call(code:, provider: consent.provider_code)
+    token = Priora::OB::TokenAuthorizationCodeEndpoint.call(code:, provider: consent.provider_code)
 
     OBApiToken.create!(token.attributes.merge(ob_consent_id: consent_id.to_i))
 
@@ -51,7 +51,7 @@ namespace :salt_ob do
     print "Enter consent_id: "
     consent_id = STDIN.gets.chomp
 
-    accounts = SaltEdge::OB::AccountsEndpoint.call(client: OBConsent.find(consent_id.to_i).api_client)
+    accounts = Priora::OB::AccountsEndpoint.call(client: OBConsent.find(consent_id.to_i).api_client)
 
     p accounts
   end
@@ -60,7 +60,7 @@ namespace :salt_ob do
   # the group enables only UK.Nomo.CurrencyCloud, so Priora must answer 400 UnsupportedLocalInstrument.
   # Usage: bin/rails salt_ob:pis_create PROVIDER=nomo_sandbox LOCAL_INSTRUMENT=UK.OBIE.SEPACreditTransfer
   task pis_create: :environment do
-    provider = SaltEdge::Provider.new(code: ENV.fetch("PROVIDER", "nomo_sandbox"))
+    provider = Priora::Provider.new(code: ENV.fetch("PROVIDER", "nomo_sandbox"))
     local_instrument = ENV.fetch("LOCAL_INSTRUMENT", "UK.OBIE.SEPACreditTransfer")
 
     body = {
@@ -114,7 +114,7 @@ namespace :salt_ob do
       Risk: {}
     }
 
-    consent = SaltEdge::OB::PaymentConsentCreateEndpoint.call(provider:, body:)
+    consent = Priora::OB::PaymentConsentCreateEndpoint.call(provider:, body:)
     p consent
   rescue ApiClient::Errors::ResponseError => e
     p status: e.status, code: e.code, message: e.message

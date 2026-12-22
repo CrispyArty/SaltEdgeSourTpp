@@ -7,7 +7,7 @@ module OpenFinance
 
       # param :redirect_url
 
-      param :provider, default: -> { SaltEdge::Provider.new(code: "neema_sandbox") }
+      param :provider, default: -> { Priora::Provider.new(code: "neema_sandbox") }
       param :client, default: -> { ClientFactory.with_provider(provider:) }
 
       def call

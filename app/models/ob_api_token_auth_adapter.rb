@@ -5,9 +5,9 @@ class OBApiTokenAuthAdapter
 
   def refresh!
     @record.update!(
-      SaltEdge::OB::TokenRefreshEndpoint.call(
+      Priora::OB::TokenRefreshEndpoint.call(
         refresh_token: @record.refresh_token,
-        provider: SaltEdge::Provider.new(code: @record.ob_consent.provider_code)
+        provider: Priora::Provider.new(code: @record.ob_consent.provider_code)
       ).attributes.compact
     )
   end

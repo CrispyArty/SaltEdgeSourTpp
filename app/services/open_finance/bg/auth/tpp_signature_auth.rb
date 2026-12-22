@@ -10,7 +10,7 @@ module OpenFinance
       class TppSignatureAuth
         attr_reader :cert, :private_key
 
-        def initialize(credentials: ::SaltEdge::CertCredentials.qseal)
+        def initialize(credentials: ::Priora::CertCredentials.qseal)
           @private_key = credentials.private_key
           @cert = credentials.cert
         end

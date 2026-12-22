@@ -5,7 +5,7 @@ module Api
         code, state = params.expect(:code, :state)
         consent = OBConsent.find_by!(state: state)
 
-        token_response = SaltEdge::OB::TokenAuthorizationCodeEndpoint.call(
+        token_response = Priora::OB::TokenAuthorizationCodeEndpoint.call(
           code: code,
           provider: consent.provider_code
         )

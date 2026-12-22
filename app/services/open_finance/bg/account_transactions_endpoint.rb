@@ -10,7 +10,7 @@ module OpenFinance
       param :paginated, default: false
       param :limit, default: 50
       param :offset, default: 0
-      param :provider, default: -> { OpenFinance::Provider.bg }
+      param :provider, default: -> { Priora::Provider.new(code: "yeepay_eu_sandbox") }
       param :client, default: -> { ClientFactory.with_provider(provider:) }
 
       def call
