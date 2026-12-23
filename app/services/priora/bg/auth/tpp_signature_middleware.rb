@@ -3,7 +3,7 @@
 module Priora
   module BG
     module Auth
-      class TppSignatureAuth
+      class TppSignatureMiddleware
         attr_reader :cert, :private_key
 
         def initialize(credentials: CertCredentials.qseal)

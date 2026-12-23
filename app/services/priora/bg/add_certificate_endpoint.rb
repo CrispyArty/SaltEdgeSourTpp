@@ -10,7 +10,7 @@ module Priora
       def call
         client.post("tpp/certificates", body: {
           certificate: {
-            name: "Sour Point certificate BG",
+            name: "Sour Point BG 2",
             type: "qseal"
           }
         })

@@ -5,7 +5,7 @@ module Priora
     class ClientFactory
       def self.with_provider(provider:)
         build(
-          Auth::TppSignatureAuth.new,
+          Auth::TppSignatureMiddleware.new,
           uri_builder: UriBuilders.provider(
             base_uri: config[:base_uri],
             provider: provider.code
@@ -15,7 +15,7 @@ module Priora
 
       def self.global
         build(
-          Auth::TppSignatureAuth.new,
+          Auth::TppSignatureMiddleware.new,
           uri_builder: UriBuilders.global(base_uri: config[:base_uri])
         )
       end
@@ -23,12 +23,14 @@ module Priora
       def self.build(auth, uri_builder:)
         ApiClient::Client.new(
           uri_builder: uri_builder,
-          sender: ApiClient::SenderChain.new([
-            ApiClient::Errors::Sender.new(error_parser: ErrorParser.new),
-            auth,
-            ApiClient::Logging::Sender.new(logger: ApiClient::Logging::ApiRequestLogger.new),
-            ApiClient::Sender.new
-          ])
+          sender: ApiClient::MiddlewareSender.new(
+            middlewares: [
+              ApiClient::Errors::Middleware.new(error_parser: ErrorParser.new),
+              auth,
+              ApiClient::Logging::Middleware.new(logger: ApiClient::Logging::ApiRequestLogger.new)
+            ],
+            sender: ApiClient::Sender.new
+          )
         )
       end
 

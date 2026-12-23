@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 module ApiClient
-  class SenderChain
-    # @param chain [Array<#call>] outermost first; the last one sends the HTTP request
-    def initialize(chain)
-      *middlewares, sender = chain
-
+  # Decorator that runs middlewares around a sender.
+  class MiddlewareSender
+    # @param middlewares [Array<#call>] outermost first; each one yields the request data to the next
+    # @param sender [#call] sends the HTTP request
+    def initialize(middlewares:, sender: ApiClient::Sender.new)
       @pipeline = middlewares.reverse.reduce(sender.method(:call)) do |inner, middleware|
         ->(data) { middleware.call(data, &inner) }
       end

@@ -2,8 +2,8 @@
 
 module ApiClient
   module Errors
-    # Decorator that turns non-2xx responses into typed exceptions.
-    class Sender
+    # Middleware that turns non-2xx responses into typed exceptions.
+    class Middleware
       STATUS_ERRORS = {
         401 => Unauthorized,
         403 => Forbidden,

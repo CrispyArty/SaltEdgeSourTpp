@@ -12,7 +12,7 @@ module Priora
           data: {
             certificate: {
               pem: CertCredentials.obseal.cert.to_pem,
-              name: "Sour Point certificate OB",
+              name: "Sour Point OBSEAL 2",
               type: "obseal"
             }
           }

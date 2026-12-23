@@ -2,7 +2,7 @@
 
 module ApiClient
   module Logging
-    class Sender
+    class Middleware
       def initialize(logger: ApiRequestLogger.new)
         @logger = logger
       end
@@ -35,7 +35,7 @@ module ApiClient
       def guard
         yield
       rescue StandardError => e
-        Rails.logger.error("[ApiClient::LoggingSender] logging failed: #{e.class}: #{e.message}")
+        Rails.logger.error("[ApiClient::Logging::Middleware] logging failed: #{e.class}: #{e.message}")
         nil
       end
 

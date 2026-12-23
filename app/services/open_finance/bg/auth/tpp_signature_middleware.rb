@@ -7,7 +7,7 @@ module OpenFinance
         def encoded_payload = payload
       end
 
-      class TppSignatureAuth
+      class TppSignatureMiddleware
         attr_reader :cert, :private_key
 
         def initialize(credentials: ::Priora::CertCredentials.qseal)

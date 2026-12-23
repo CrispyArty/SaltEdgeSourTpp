@@ -5,14 +5,16 @@ module Priora
     config = Rails.configuration.salt_edge
     CLIENT = ApiClient::Client.new(
       uri_builder: ApiClient::UriBuilders.base(base_uri: config[:base_uri]),
-      sender: ApiClient::SenderChain.new([
-        ApiClient::Auth::AppCreds.new(
-          app_id: config[:tpp_verifier][:app_id],
-          app_secret: config[:tpp_verifier][:app_secret]
-        ),
-        ApiClient::Logging::Sender.new(logger: ApiClient::Logging::ApiRequestLogger.new),
-        ApiClient::Sender.new
-      ])
+      sender: ApiClient::MiddlewareSender.new(
+        middlewares: [
+          ApiClient::Auth::AppCredsMiddleware.new(
+            app_id: config[:tpp_verifier][:app_id],
+            app_secret: config[:tpp_verifier][:app_secret]
+          ),
+          ApiClient::Logging::Middleware.new(logger: ApiClient::Logging::ApiRequestLogger.new)
+        ],
+        sender: ApiClient::Sender.new
+      )
     )
 
     param :client, default: CLIENT

@@ -3,7 +3,7 @@
 module Priora
   module OB
     module Auth
-      class ClientCredentialsAuth
+      class ClientCredentialsMiddleware
         attr_reader :credentials, :provider
 
         def initialize(provider:, credentials: Credentials.default)

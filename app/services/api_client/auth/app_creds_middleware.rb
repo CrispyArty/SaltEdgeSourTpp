@@ -2,7 +2,7 @@
 
 module ApiClient
   module Auth
-    class AppCreds
+    class AppCredsMiddleware
       def initialize(app_id:, app_secret:)
         @app_id = app_id
         @app_secret = app_secret

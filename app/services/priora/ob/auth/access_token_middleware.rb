@@ -3,7 +3,7 @@
 module Priora
   module OB
     module Auth
-      class AccessTokenAuth
+      class AccessTokenMiddleware
         def initialize(token_provider:)
           @token_provider = token_provider
         end
